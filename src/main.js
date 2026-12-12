@@ -7,11 +7,17 @@ async function main() {
     // create instance of World app
     const world = new World( container );
 
+    // complete async tasks
+    await world.init();
+
     // render the scene
     world.start();
 }
 
 // call main with error handling
-main().catch(( err ) => {
-    console.error( err );
+main().catch(( error ) => {
+    console.error( error );
 });
+
+// npm run dev
+// npm run dev

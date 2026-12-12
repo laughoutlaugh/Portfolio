@@ -18,12 +18,12 @@ class Loop {
      * @param {Stats} stats - Stats.js panel updated around each frame.
      * @param {() => void} [renderFrame] - Custom frame renderer, such as a post-processing composer.
      */
-    constructor( camera, scene, renderer, stats ) {
+    constructor( camera, scene, renderer, renderFrame ) {
         this.camera = camera;
         this.scene = scene;
         this.renderer = renderer;
-        this.stats = stats;
-        // this.renderFrame = renderFrame || (() => this.renderer.render( this.scene, this.camera )); // Composer logic
+        // this.stats = stats;
+        this.renderFrame = renderFrame || (() => this.renderer.render( this.scene, this.camera )); // Composer logic
         this.updatables = [];
     }
 
