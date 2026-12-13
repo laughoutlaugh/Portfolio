@@ -1,14 +1,16 @@
 import { Group } from 'three';
 
 class Interactable extends Group {
-    constructor( model ) {
+    constructor( modelData ) {
         super();
 
-        this.model = model;
-        this.add( model );
+        this.scene = modelData.scene;
 
         this.hovered = false;
         this.enabled = true;
+
+    } catch ( error ) {
+        console.log( 'Base class failed to load modelData', error );
     }
 
     onHover() {
@@ -20,6 +22,10 @@ class Interactable extends Group {
     }
 
     onClick() {
+        // Implemented by subclasses
+    }
+
+    tick ( delta ) {
         // Implemented by subclasses
     }
 }

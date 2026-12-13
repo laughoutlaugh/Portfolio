@@ -1,10 +1,19 @@
 import { Interactable } from './Interactable';
 
 class LeftMonitor extends Interactable {
-    constructor( model ) {
-        super();
+    constructor( modelData ) {
+        super( modelData );
 
-        this.screen = this.model.children.getObjectByName( 'screen' );
+        console.log( 'Child class recieved model', modelData );
+
+        this.monitor = this.scene.getObjectByName( 'leftMonitor' );
+        this.screen = this.monitor.children[ 1 ];
+
+        if ( this.monitor ) this.add( this.monitor );
+        if ( this.screen ) this.add( this.screen );
+
+    } catch ( error ) {
+        console.error( 'Class failed to receive left monitor', error );
     }
 
     onHover() {
@@ -18,6 +27,8 @@ class LeftMonitor extends Interactable {
     onClick() {
         // Navigate to another section
     }
+
+
 }
 
 export { LeftMonitor };

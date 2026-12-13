@@ -21,7 +21,7 @@ class Composer {
     }
 
     tick( delta ) {
-        this.composer.render();
+        this.composer.render( delta );
     }
 }
 

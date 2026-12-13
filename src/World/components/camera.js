@@ -9,7 +9,8 @@ function createCamera() {
     );
 
     // move camera back
-    camera.position.set( 0.3, 4, 0.2 );
+    camera.position.set( -0.9, 4.3, 0.3 );
+    camera.rotation.x = -Math.PI / 20;
 
     return camera;
 }

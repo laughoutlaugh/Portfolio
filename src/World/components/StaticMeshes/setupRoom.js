@@ -1,15 +1,15 @@
 import { AmbientLight } from 'three';
 
-function setupRoom( room ) {
+function setupRoom( roomData ) {
     const light = new AmbientLight();
     light.position.set( 0, 5, 0 );
 
-    room.scene.children.push( light );
+    roomData.scene.children.push( light );
 
 
-    correctAlphas( room );
+    correctAlphas( roomData );
 
-    return room.scene;
+    return roomData.scene;
 }
 
 function correctAlphas( room ) {

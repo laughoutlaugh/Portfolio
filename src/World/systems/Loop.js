@@ -15,15 +15,11 @@ class Loop {
      * @param {PerspectiveCamera} camera - Camera used to render the scene.
      * @param {Scene} scene - Scene rendered each frame.
      * @param {WebGLRenderer} renderer - Renderer that drives the animation loop.
-     * @param {Stats} stats - Stats.js panel updated around each frame.
-     * @param {() => void} [renderFrame] - Custom frame renderer, such as a post-processing composer.
      */
-    constructor( camera, scene, renderer, renderFrame ) {
+    constructor( camera, scene, renderer ) {
         this.camera = camera;
         this.scene = scene;
         this.renderer = renderer;
-        // this.stats = stats;
-        this.renderFrame = renderFrame || (() => this.renderer.render( this.scene, this.camera )); // Composer logic
         this.updatables = [];
     }
 
@@ -35,15 +31,12 @@ class Loop {
      */
     start() {
         this.renderer.setAnimationLoop(() => {
-            //this.stats.begin();
+
+            this.renderer.render( this.scene, this.camera );
 
             // tell every animated object to tick forward one frame
             this.tick();
 
-            // render a frame
-            this.renderer.render( this.scene, this.camera );
-
-            //this.stats.end();
         });
     }
 
