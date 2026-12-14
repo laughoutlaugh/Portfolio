@@ -40,8 +40,7 @@ class World {
 
         window.addEventListener( 'mousemove', ( event ) => {
             pointerTracker.setPickPos( event );
-            console.log( pointerTracker.getPickPos() );
-            interactionManager.setPickPos = pointerTracker.getPickPos();
+            interactionManager.setPickPos( pointerTracker.getPickPos() );
         } );
         window.addEventListener( 'mouseout', ( event ) => {
             pointerTracker.clearPickPos( event );
@@ -64,7 +63,7 @@ class World {
         const leftMonitor = new LeftMonitor( await loadGLB( '/blender-scene/leftMonitor.glb' ));
         const rightMonitor = new RightMonitor( await loadGLB( '/blender-scene/rightMonitor.glb' ));
 
-        interactionManager.interactableObjects.push( leftMonitor, rightMonitor );
+        interactionManager.interactableObjects.push( leftMonitor.screen, rightMonitor.screen );
 
         scene.add( room, leftMonitor, rightMonitor );
     }

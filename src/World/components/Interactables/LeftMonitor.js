@@ -4,13 +4,11 @@ class LeftMonitor extends Interactable {
     constructor( modelData ) {
         super( modelData );
 
-        console.log( 'Child class recieved model', modelData );
-
         this.monitor = this.scene.getObjectByName( 'leftMonitor' );
-        this.screen = this.monitor.children[ 1 ];
+        this.screen = this.monitor.children[ 0 ];
 
         if ( this.monitor ) this.add( this.monitor );
-        if ( this.screen ) this.add( this.screen );
+        //if ( this.screen ) this.add( this.screen );
 
     } catch ( error ) {
         console.error( 'Class failed to receive left monitor', error );

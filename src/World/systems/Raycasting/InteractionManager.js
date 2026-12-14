@@ -11,13 +11,11 @@ class InteractionManager {
         this.interactableObjects = []
     }
 
-    setPickPose( pos ) {
+    setPickPos( pos ) {
         this.pickPos = pos;
     }
 
-    pick( time ) {
-
-        console.log( this.pickPos );
+    pick() {
 
         // restore the color if there is a picked object
         if ( this.pickedObject ) {
@@ -29,7 +27,7 @@ class InteractionManager {
         this.raycaster.setFromCamera( this.pickPos, this.camera );
 
         // get the list of object the ray intersected
-        const intersectedObjects = this.raycaster.intersectObjects( this.interactableObjects, true );
+        const intersectedObjects = this.raycaster.intersectObjects( this.interactableObjects );
 
         if ( intersectedObjects.length ) {
             // pick first object, its closest
@@ -38,13 +36,13 @@ class InteractionManager {
             // save its color
             this.pickedObjectSavedColor = this.pickedObject.material.emissive.getHex();
 
-            // set its emissive color to flashing red/yellow
-            this.pickedObject.material.emissive.setHex( 0xFFFF00 );
+            // set its emissive color to orange
+            //this.pickedObject.material.emissive.setHex( 0x993300 );
         }
     }
 
     tick( delta ) {
-        this.pick( delta );
+        this.pick();
     }
 }
 
