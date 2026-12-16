@@ -1,28 +1,36 @@
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-//import { DitherShader } from '/dither-postprocess/src/shader/dither-shader.js';
-import { Color } from 'three';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
+import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+
+import { Vector2, NeutralToneMapping } from 'three';
 
 class Composer {
-    constructor( scene, camera, rendererGL ) {
+    constructor( scene, camera, renderer ) {
         this.scene = scene;
         this.camera = camera;
-        this.rendererGL = rendererGL;
+        this.renderer = renderer;
 
-        this.composer = new EffectComposer( this.rendererGL );
+        this.composer = new EffectComposer( this.renderer );
+        this.composer.setSize( window.innerWidth, window.innerHeight );
+
         this.composer.addPass( new RenderPass( this.scene, this.camera ) );
 
-        //const ditherPass = new ShaderPass( DitherShader );
-        //this.composer.addPass( ditherPass );
+        this.composer.addPass( new FXAAPass() );
 
-        //ditherPass.matrixWidth = 4;
-        //ditherPass.matrixHeight = 4;
+        this.composer.addPass( new FilmPass() );
+
+        this.composer.addPass( new OutputPass() );
     }
 
-    tick( delta ) {
-        //this.composer.render( delta );
+    render() {
+
+        this.composer.render();
     }
+
 }
 
 export { Composer };

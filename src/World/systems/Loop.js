@@ -16,12 +16,13 @@ class Loop {
      * @param {Scene} scene - Scene rendered each frame.
      * @param {WebGLRenderer} renderer - Renderer that drives the animation loop.
      */
-    constructor( camera, sceneGL, rendererGL, sceneCSS, rendererCSS ) {
+    constructor( camera, sceneGL, rendererGL, sceneCSS, rendererCSS, renderFrame = null ) {
         this.camera = camera;
         this.sceneGL = sceneGL;
         this.sceneCSS = sceneCSS;
         this.rendererGL = rendererGL;
         this.rendererCSS = rendererCSS;
+        this.renderFrame = renderFrame || (() => this.rendererGL.render( this.sceneGL, this.camera ));
         this.updatables = [];
     }
 
@@ -34,7 +35,8 @@ class Loop {
     start() {
         this.rendererGL.setAnimationLoop(() => {
 
-            this.rendererGL.render( this.sceneGL, this.camera );
+            this.renderFrame();
+            //this.rendererGL.render( this.sceneGL, this.camera );
             this.rendererCSS.render( this.sceneCSS, this.camera );
 
             // tell every animated object to tick forward one frame

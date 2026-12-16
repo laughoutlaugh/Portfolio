@@ -4,12 +4,12 @@ class RightScreen extends Interactable {
     constructor( modelData ) {
         super( modelData );
 
-        this.screen = this.scene.getObjectByName( 'rightScreen' );
+        this.mesh = this.scene.getObjectByName( 'rightScreen' );
 
-        if ( this.screen ) this.add( this.screen );
+        if ( this.mesh ) this.add( this.mesh );
 
     } catch ( error ) {
-        console.error( 'Class failed to receive left screen', error );
+        console.error( 'Class failed to receive left screen mesh', error );
     }
 
     onHover() {

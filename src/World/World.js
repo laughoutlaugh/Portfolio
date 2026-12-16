@@ -16,27 +16,30 @@ import { LeftScreen } from './components/Interactables/LeftScreen';
 import { RightScreen } from './components/Interactables/RightScreen';
 import { CSSObject } from './components/CSS3DScene/CSSObject';
 
+// TESTING
+import { createControls } from './systems/controls';
+
 let camera, rendererGL, rendererCSS, sceneGL, sceneCSS, loop, resizerGL, resizerCSS,
     composer, pointerTracker, interactionManager, cssObject;
 
 class World {
-    constructor( container, elementCSS ) {
+    constructor( container, elementCSS,  ) {
 
         // --=== Infrastructure ===--
         camera = createCamera();
 
         // --=== Renderers ===--
-        // --- WebGL ---
-        sceneGL = createScene();
-
-        rendererGL = createRendererGL();
-        container.append( rendererGL.domElement ); // add canvas to container
-
         // --- CSS3D ---
         sceneCSS = createScene(); // separate scene for HTML/CSS elements
 
         rendererCSS = createRendererCSS( elementCSS ); // renderer for HTML/CSS elements within 3D space
         container.append( rendererCSS.domElement );
+
+        // --- WebGL ---
+        sceneGL = createScene();
+
+        rendererGL = createRendererGL();
+        container.append( rendererGL.domElement ); // add canvas to container
 
 
         // --- Composer ---
@@ -49,10 +52,11 @@ class World {
         container.append( stats.dom );
          */
 
+        //const controls = createControls( camera, rendererGL.domElement );
 
         cssObject = new CSSObject( elementCSS );
-        console.log( cssObject.position );
-        sceneCSS.add( cssObject );
+        sceneCSS.add( cssObject.object );
+        //sceneGL.add( cssObject.renderHole );
 
 
 
@@ -73,7 +77,7 @@ class World {
         });
 
         // --=== Loop and Resizing ===--
-        loop = new Loop( camera, sceneGL, rendererGL, sceneCSS, rendererCSS );
+        loop = new Loop( camera, sceneGL, rendererGL, sceneCSS, rendererCSS, () => composer.render() );
         loop.updatables.push( interactionManager );
 
         resizerGL = new Resizer( container, camera, rendererGL );
@@ -84,15 +88,14 @@ class World {
 
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
 
-        const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftMonitor.glb' ));
-        const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightMonitor.glb' ));
+        const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftScreen.glb' ));
+        const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightScreen.glb' ));
 
         interactionManager.interactableObjects.push( leftScreen, rightScreen );
 
-        cssObject.setTarget( leftScreen.screen );
-
-
         sceneGL.add( room, leftScreen, rightScreen );
+
+        cssObject.setTarget( leftScreen.mesh );
 
     }
 

@@ -10,15 +10,42 @@ body {
     width: 100%;
     height: 100%;
 
-    /* Set container background color to same as scenes */
-    background-color: #43675b;
 }
 
 #test-container {
     position: absolute;
-    top: 0;
-    left: 0;
-    inset: 0;
     overflow: hidden;
     visibility: hidden;
+    font-size: xxx-large;
+}
+
+
+header {
+    width: 1200px;
+    margin: 30px auto;
+    background-color: #43675b;
+    padding: 10px;
+    text-align: center;
+    color: white;
+}
+
+.buttons-container {
+    display: grid;
+    padding: 20px;
+    grid-template-columns: 1fr 1fr; /* 2 columns of equal size */
+    column-gap: 20px;
+
+    height: 750px;
+    text-align: center;
+}
+
+.button {
+    background-color: #b55d29;
+    border: none;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 200px;
+    cursor: pointer;
 }

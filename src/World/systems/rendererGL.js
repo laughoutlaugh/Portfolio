@@ -1,7 +1,10 @@
 import { WebGLRenderer } from 'three';
 
 function createRendererGL() {
-    const renderer = new WebGLRenderer( {antialias: true} );
+    const renderer = new WebGLRenderer({
+        antialias: true,
+        alpha: true,
+    });
 
     // turn on soft shadows
     renderer.shadowMap.enabled = true;
@@ -11,7 +14,6 @@ function createRendererGL() {
     renderer.shadowMapDarkness = 1;
     renderer.shadowMapWidth = 1024;
     renderer.shadowMapHeight = 1024;
-
     renderer.alpha = true;
 
     //renderer.toneMapping = NeutralToneMapping;
