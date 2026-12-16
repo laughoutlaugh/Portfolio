@@ -1,11 +1,14 @@
 import { World } from './World/World';
 
 async function main() {
-    // get reference to container element
+
+    // get reference to main scene container element
     const container = document.querySelector( '#scene-container' );
+    // get reference to CSS3D div
+    const elementCSS = document.querySelector( '#test-container' );
 
     // create instance of World app
-    const world = new World( container );
+    const world = new World( container, elementCSS );
 
     // complete async tasks
     await world.init();

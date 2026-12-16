@@ -1,6 +1,6 @@
-import { WebGLRenderer, NeutralToneMapping } from 'three';
+import { WebGLRenderer } from 'three';
 
-function createRenderer() {
+function createRendererGL() {
     const renderer = new WebGLRenderer( {antialias: true} );
 
     // turn on soft shadows
@@ -12,9 +12,11 @@ function createRenderer() {
     renderer.shadowMapWidth = 1024;
     renderer.shadowMapHeight = 1024;
 
+    renderer.alpha = true;
+
     //renderer.toneMapping = NeutralToneMapping;
 
     return renderer;
 }
 
-export { createRenderer };
+export { createRendererGL };

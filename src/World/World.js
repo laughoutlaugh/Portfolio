@@ -1,9 +1,9 @@
 // Systems
-import { createRenderer } from './systems/renderer';
+import { createRendererGL } from './systems/rendererGL';
+import { createRendererCSS } from  './systems/rendererCSS';
 import { Resizer } from './systems/Resizer';
 import { Loop } from './systems/Loop';
 import { Composer } from './systems/Composer';
-//import Stats from 'stats.js';
 import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
 
@@ -12,19 +12,35 @@ import { createCamera } from './components/camera';
 import { createScene } from './components/scene';
 import { loadGLB } from './components/loadGLB';
 import { setupRoom } from './components/StaticMeshes/setupRoom'
-import { LeftMonitor } from './components/Interactables/LeftMonitor';
-import { RightMonitor } from './components/Interactables/RightMonitor';
+import { LeftScreen } from './components/Interactables/LeftScreen';
+import { RightScreen } from './components/Interactables/RightScreen';
+import { CSSObject } from './components/CSS3DScene/CSSObject';
 
-let camera, renderer, scene, controls, loop, resizer, composer, pointerTracker, interactionManager;
+let camera, rendererGL, rendererCSS, sceneGL, sceneCSS, loop, resizerGL, resizerCSS,
+    composer, pointerTracker, interactionManager, cssObject;
 
 class World {
-    constructor( container ) {
+    constructor( container, elementCSS ) {
+
         // --=== Infrastructure ===--
         camera = createCamera();
-        scene = createScene();
-        renderer = createRenderer();
-        composer = new Composer( scene, camera, renderer)
-        container.append( renderer.domElement ); // add canvas to container
+
+        // --=== Renderers ===--
+        // --- WebGL ---
+        sceneGL = createScene();
+
+        rendererGL = createRendererGL();
+        container.append( rendererGL.domElement ); // add canvas to container
+
+        // --- CSS3D ---
+        sceneCSS = createScene(); // separate scene for HTML/CSS elements
+
+        rendererCSS = createRendererCSS( elementCSS ); // renderer for HTML/CSS elements within 3D space
+        container.append( rendererCSS.domElement );
+
+
+        // --- Composer ---
+        composer = new Composer( sceneGL, camera, rendererGL );
 
         // --- Systems ---
         /*
@@ -34,9 +50,16 @@ class World {
          */
 
 
+        cssObject = new CSSObject( elementCSS );
+        console.log( cssObject.position );
+        sceneCSS.add( cssObject );
+
+
+
+
         // --=== Mouse Tracking ===--
-        pointerTracker = new PointerTracker( renderer.domElement );
-        interactionManager = new InteractionManager( scene, camera );
+        pointerTracker = new PointerTracker( rendererGL.domElement );
+        interactionManager = new InteractionManager( sceneGL, camera );
 
         window.addEventListener( 'mousemove', ( event ) => {
             pointerTracker.setPickPos( event );
@@ -50,27 +73,33 @@ class World {
         });
 
         // --=== Loop and Resizing ===--
-        loop = new Loop( camera, scene, renderer );
+        loop = new Loop( camera, sceneGL, rendererGL, sceneCSS, rendererCSS );
         loop.updatables.push( interactionManager );
 
-        resizer = new Resizer( container, camera, renderer, composer );
+        resizerGL = new Resizer( container, camera, rendererGL );
+        resizerCSS = new Resizer( container, camera, rendererCSS );
     }
 
     async init() {
 
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
 
-        const leftMonitor = new LeftMonitor( await loadGLB( '/blender-scene/leftMonitor.glb' ));
-        const rightMonitor = new RightMonitor( await loadGLB( '/blender-scene/rightMonitor.glb' ));
+        const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftMonitor.glb' ));
+        const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightMonitor.glb' ));
 
-        interactionManager.interactableObjects.push( leftMonitor.screen, rightMonitor.screen );
+        interactionManager.interactableObjects.push( leftScreen, rightScreen );
 
-        scene.add( room, leftMonitor, rightMonitor );
+        cssObject.setTarget( leftScreen.screen );
+
+
+        sceneGL.add( room, leftScreen, rightScreen );
+
     }
 
     // --=== Scene Rendering ===--
     render() {  // render single frame
-        renderer.render( scene, camera );
+        rendererGL.render( sceneGL, camera );
+        rendererCSS.render( sceneCSS, camera );
     }
 
     start() {   // initiate loop

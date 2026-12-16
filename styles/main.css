@@ -13,3 +13,12 @@ body {
     /* Set container background color to same as scenes */
     background-color: #43675b;
 }
+
+#test-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+}

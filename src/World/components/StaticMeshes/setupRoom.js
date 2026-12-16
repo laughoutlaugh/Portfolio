@@ -6,7 +6,6 @@ function setupRoom( roomData ) {
 
     roomData.scene.children.push( light );
 
-
     correctAlphas( roomData );
 
     return roomData.scene;

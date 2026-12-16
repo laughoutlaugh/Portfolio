@@ -1,20 +1,28 @@
+import {CSS3DRenderer} from "three/examples/jsm/renderers/CSS3DRenderer.js";
+import {WebGLRenderer} from "three";
+
 /**
  * Sets camera aspect ratio, Renderer size, and Renderer pixel ratio based on container size.
  *
  * @param {Element} container           HTML container Element
  * @param {PerspectiveCamera} camera    threeJS Camera
- * @param {WebGLRenderer} renderer      scene Renderer
+ * @param {WebGLRenderer || CSS3DRenderer} renderer      scene Renderer
  */
 const setSize = ( container, camera, renderer ) => {
     camera.aspect = container.clientWidth / container.clientHeight;     // set camera aspect ratio
     camera.updateProjectionMatrix();                                    // update camera
 
     renderer.setSize( container.clientWidth, container.clientHeight );  // set renderer size
-    renderer.setPixelRatio( window.devicePixelRatio );                  // set renderer pixel ratio
+    if ( typeof renderer == WebGLRenderer ) {
+        renderer.setPixelRatio( window.devicePixelRatio );              // set renderer pixel ratio
+    }
 
     if ( renderer ) {
-        renderer.setPixelRatio( renderer.getPixelRatio() );
-        renderer.setSize( container.clientWidth, container.clientHeight );
+        renderer.setSize(container.clientWidth, container.clientHeight);
+
+        if ( typeof renderer == WebGLRenderer ) {
+            renderer.setPixelRatio( renderer.getPixelRatio() );
+        }
     }
 };
 

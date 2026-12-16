@@ -5,12 +5,6 @@ function createScene() {
 
     scene.background = new Color( '#43675b' );
 
-    scene.fog = new Fog(
-        '#43675b',  // color
-        1,          // near
-        100         // far
-    );
-
     return scene;
 }
 

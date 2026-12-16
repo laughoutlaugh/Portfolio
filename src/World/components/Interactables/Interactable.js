@@ -1,5 +1,10 @@
 import { Group } from 'three';
 
+
+/**
+ * Change GLB files to only include screen models. Monitor models are not used in interation; simplifies implementation.
+ */
+
 class Interactable extends Group {
     constructor( modelData ) {
         super();
