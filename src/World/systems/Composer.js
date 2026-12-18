@@ -20,7 +20,7 @@ class Composer {
 
         this.composer.addPass( new RenderPass( this.scene, this.camera ) );
 
-        const renderPixelatedPass = new RenderPixelatedPass( 2, this.scene, this.camera );
+        const renderPixelatedPass = new RenderPixelatedPass( 4, this.scene, this.camera );
         this.composer.addPass( renderPixelatedPass );
 
         this.composer.addPass( new FXAAPass() );

@@ -6,6 +6,9 @@ function setupRoom( roomData ) {
 
     roomData.scene.children.push( light );
 
+    let shadowCastingMeshes = [];
+    let shadowReceivingMeshes = [];
+
     correctAlphas( roomData );
 
     return roomData.scene;
@@ -27,6 +30,19 @@ function correctAlphas( room ) {
     }
 }
 
+// eventual shadow initialization
+/**
+function enableShadows() {
+
+    for ( const mesh of shadowCastingMeshes ) {
+        mesh.castShadow = true;
+    }
+
+    for ( const mesh of shadowReceivingMeshes ) {
+        mesh.receiveShadow = true;
+    }
+}
+**/
 
 
 export { setupRoom };

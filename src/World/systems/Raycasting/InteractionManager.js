@@ -6,7 +6,7 @@ class InteractionManager {
         this.pickedObject = null;
 
         this.camera = camera;
-        this.pickPos = { x: 0, y: 0 };
+        this.pickPos = { x: -10000, y: -10000 };
 
         this.interactableObjects = []
     }

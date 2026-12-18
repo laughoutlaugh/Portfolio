@@ -1,9 +1,11 @@
 
 class PointerTracker {
     constructor( canvas ) {
+
         this.canvas = canvas;
         this.pickPos = { x: 0, y: 0 };
         this.clearPickPos();
+
     }
 
     getCanvasRelativePos( event ) {

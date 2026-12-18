@@ -1,13 +1,12 @@
 // Systems
 import { createRendererGL } from './systems/rendererGL';
-import { createRendererCSS } from  './systems/rendererCSS';
 import { Resizer } from './systems/Resizer';
 import { Loop } from './systems/Loop';
 import { Composer } from './systems/Composer';
 import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
-import { createCanvasTexture } from './systems/HTMLTexturing/createCanvasTexture';
-import { convertHTML } from './systems/HTMLTexturing/htmlToCanvas';
+import { convertHTMLToTexture } from './systems/htmlToTexture';
+
 
 // Components
 import { createCamera } from './components/camera';
@@ -16,42 +15,29 @@ import { loadGLB } from './components/loadGLB';
 import { setupRoom } from './components/StaticMeshes/setupRoom'
 import { LeftScreen } from './components/Interactables/LeftScreen';
 import { RightScreen } from './components/Interactables/RightScreen';
-import { CSSObject } from './components/CSS3DScene/CSSObject';
 
-// TESTING
-import { createControls } from './systems/controls';
-import { PlaneGeometry, MeshBasicMaterial, Mesh } from 'three';
+// ============ TESTING =============
+import { MathUtils } from 'three';
+import { adjustCamera } from "./systems/Raycasting/cameraTilting";
 
-let camera, rendererGL, rendererCSS, sceneGL, sceneCSS, loop, resizerGL, resizerCSS,
-    composer, pointerTracker, interactionManager, cssObject, controls;
-
-// ===============================
-// =========== TESTING ===========
-// ===============================
-let testPlane;
+let camera, renderer, scene, loop, resizer, composer, pointerTracker, interactionManager;
 
 class World {
-    constructor( container, elementCSS ) {
+    constructor( container ) {
 
         // --=== Infrastructure ===--
         camera = createCamera();
 
         // --=== Renderers ===--
-        // --- CSS3D ---
-        sceneCSS = createScene(); // separate scene for HTML/CSS elements
-
-        rendererCSS = createRendererCSS( elementCSS ); // renderer for HTML/CSS elements within 3D space
-        container.append( rendererCSS.domElement );
-
         // --- WebGL ---
-        sceneGL = createScene();
+        scene = createScene();
 
-        rendererGL = createRendererGL();
-        container.append( rendererGL.domElement ); // add canvas to container
+        renderer = createRendererGL();
+        container.append( renderer.domElement ); // add canvas to container
 
 
         // --- Composer ---
-        composer = new Composer( sceneGL, camera, rendererGL );
+        composer = new Composer( scene, camera, renderer );
 
         // --- Systems ---
         /*
@@ -60,66 +46,41 @@ class World {
         container.append( stats.dom );
          */
 
-        // --=== CSS3D Stuff ( temp ) ===--
-        cssObject = new CSSObject( elementCSS );
-        sceneCSS.add( cssObject.object );
+        // --=== Mouse Tracking & Raycasting ===--
+        pointerTracker = new PointerTracker( renderer.domElement );
+        interactionManager = new InteractionManager( scene, camera );
 
-
-        // ===============================
-        // =========== TESTING ===========
-        // ===============================
-
-        testPlane = new Mesh(
-            new PlaneGeometry( 1.9, 1.3 ),
-            new MeshBasicMaterial({})
-        );
-        sceneGL.add( testPlane );
-        testPlane.position.set( 1.2, 4, -1.5 );
-        testPlane.rotation.y = -Math.PI / 24;
-
-        // ===============================
-        // =========== TESTING ===========
-        // ===============================
-
-
-        // --=== Mouse Tracking ===--
-        pointerTracker = new PointerTracker( rendererGL.domElement );
-        interactionManager = new InteractionManager( sceneGL, camera );
+        let pick = pointerTracker.getPickPos();
 
         window.addEventListener( 'mousemove', ( event ) => {
+
             pointerTracker.setPickPos( event );
-            interactionManager.setPickPos( pointerTracker.getPickPos() );
+
+            let pickPos = pointerTracker.getPickPos();
+            interactionManager.setPickPos( pickPos );
+
+            adjustCamera( camera, pickPos );
+
         } );
         window.addEventListener( 'mouseout', ( event ) => {
             pointerTracker.clearPickPos( event );
+
+
         } );
         window.addEventListener( 'mouseleave', ( event ) => {
             pointerTracker.clearPickPos( event );
+
         });
 
         // --=== Loop and Resizing ===--
-        loop = new Loop( camera, sceneGL, rendererGL, sceneCSS, rendererCSS, () => composer.render() );
+        loop = new Loop( camera, scene, renderer, () => composer.render() );
         loop.updatables.push( interactionManager );
 
-        resizerGL = new Resizer( container, camera, rendererGL );
-        resizerCSS = new Resizer( container, camera, rendererCSS );
+        resizer = new Resizer( container, camera, renderer );
+
     }
 
-    async init( elementCSS ) {
-
-        // ===============================
-        // =========== TESTING ===========
-        // ===============================
-
-        // async html to image function
-        console.log( elementCSS );
-        console.log( elementCSS.getBoundingClientRect() );
-
-        await convertHTML( elementCSS, testPlane );
-        //testPlane.material = createCanvasTexture( await convertHTML( elementCSS ) );
-
-        // set testPlane material to new canvas texture
-
+    async init( textureElem ) {
 
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
 
@@ -129,9 +90,12 @@ class World {
 
         interactionManager.interactableObjects.push( leftScreen, rightScreen );
 
-        sceneGL.add( room, leftScreen, rightScreen );
+        scene.add( room, leftScreen, rightScreen );
 
-        cssObject.setTarget( leftScreen.mesh );
+        // set texture source to visible before rendering
+        textureElem.querySelector( '.buttons-container' ).style.visibility = 'visible';
+        // convert HTML+CSS from textureElem into canvas element and attach to provided mesh
+        await convertHTMLToTexture( textureElem, leftScreen.mesh );
 
     }
 
@@ -151,3 +115,11 @@ class World {
 }
 
 export { World };
+
+
+/**
+ * Mouse moves up ( pickPos.y increases ), camera.rotation.x increases
+ * Mouse moves down ( pickPos.y decreases ), camera.rotation.x decreases
+ * Mouse moves left ( pickPos.x decreases ), camera.rotation.y decreases
+ * Mouse moves right ( pickPos.x increases ), camera.rotation.y increases
+ */

@@ -1,0 +1,24 @@
+import * as htmlToImage from 'html-to-image';
+import { toCanvas, toPixelData, toPng } from 'html-to-image';
+
+import { MeshStandardMaterial, CanvasTexture } from 'three';
+
+async function convertHTMLToTexture ( domNode, targetMesh ) {
+
+    htmlToImage
+        .toCanvas( domNode )
+
+        .then(( canvas ) => {
+
+            const texture = new CanvasTexture( canvas );
+
+            targetMesh.material = new MeshStandardMaterial( {map: texture} );
+
+        })
+
+        .catch(( error ) => {
+            console.log( 'HTML conversion failed', error );
+        });
+}
+
+export { convertHTMLToTexture };

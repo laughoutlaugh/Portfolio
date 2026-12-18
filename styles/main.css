@@ -12,35 +12,36 @@ body {
 
 }
 
-#test-container {
+#main-menu-container {
+
     position: absolute;
     overflow: hidden;
-    visibility: hidden;
-    font-size: xxx-large;
-}
-
-
-header {
     width: 1200px;
-    margin: 30px auto;
-    background-color: #43675b;
-    padding: 10px;
+    height: 100px;
+    font-size: xxx-large;
+    margin: 20px auto;
     text-align: center;
     color: white;
+
 }
 
+
 .buttons-container {
+
+    visibility: hidden; /* hide until 3d scene loads */
     display: grid;
     padding: 20px;
     grid-template-columns: 1fr 1fr; /* 2 columns of equal size */
     column-gap: 20px;
+    background-color: #232a37;
 
     height: 750px;
     text-align: center;
+
 }
 
 .button {
-    background-color: #b55d29;
+    background-color: #ff6000;
     border: none;
     color: white;
     text-align: center;
