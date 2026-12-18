@@ -10,11 +10,10 @@ function createRendererGL() {
     renderer.shadowMap.enabled = true;
     renderer.shadowMapSoft = true;
 
-    renderer.shadowMapBias = 0.039;
+    //renderer.shadowMapBias = 0.039;
     renderer.shadowMapDarkness = 1;
-    renderer.shadowMapWidth = 1024;
-    renderer.shadowMapHeight = 1024;
-    renderer.alpha = true;
+    renderer.shadowMapWidth = 512;
+    renderer.shadowMapHeight = 512;
 
     //renderer.toneMapping = NeutralToneMapping;
 

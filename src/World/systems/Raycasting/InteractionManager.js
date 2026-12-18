@@ -37,7 +37,7 @@ class InteractionManager {
             this.pickedObjectSavedColor = this.pickedObject.material.emissive.getHex();
 
             // set its emissive color to orange
-            //this.pickedObject.material.emissive.setHex( 0x993300 );
+            this.pickedObject.material.emissive.setHex( 0x993300 );
         }
     }
 

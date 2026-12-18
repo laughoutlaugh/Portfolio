@@ -43,6 +43,7 @@ class CSSObject extends Group {
         this.target.geometry.computeBoundingBox();
         const targetSize = new Vector3;
         this.target.geometry.boundingBox.getSize( targetSize );
+        //console.log( targetSize.x + ' x ' + targetSize.y );
 
         // convert scene distance units to px
         this.width = targetSize.x * 1000;

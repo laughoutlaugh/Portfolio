@@ -5,6 +5,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { FilmPass } from 'three/addons/postprocessing/FilmPass.js';
 import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { RenderPixelatedPass } from 'three/addons/postprocessing/RenderPixelatedPass.js';
 
 import { Vector2, NeutralToneMapping } from 'three';
 
@@ -19,11 +20,16 @@ class Composer {
 
         this.composer.addPass( new RenderPass( this.scene, this.camera ) );
 
+        const renderPixelatedPass = new RenderPixelatedPass( 2, this.scene, this.camera );
+        this.composer.addPass( renderPixelatedPass );
+
         this.composer.addPass( new FXAAPass() );
 
         this.composer.addPass( new FilmPass() );
 
         this.composer.addPass( new OutputPass() );
+
+
     }
 
     render() {

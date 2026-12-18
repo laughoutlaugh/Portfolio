@@ -10,7 +10,7 @@ function createCamera() {
 
     // move camera back
     //camera.position.set( -0.8, 4.3, 0.1 );
-    camera.position.set( -0.8, 4.3, 0.5 );
+    camera.position.set( -0.2, 4.3, 0.3 );
     camera.rotation.x = -Math.PI / 20;
 
     return camera;

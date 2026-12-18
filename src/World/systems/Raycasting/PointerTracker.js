@@ -8,6 +8,7 @@ class PointerTracker {
 
     getCanvasRelativePos( event ) {
         const rect = this.canvas.getBoundingClientRect();
+
         return {
             x: (event.clientX - rect.left) * this.canvas.width / rect.width,
             y: (event.clientY - rect.top) * this.canvas.height / rect.height,
@@ -16,8 +17,9 @@ class PointerTracker {
 
     setPickPos( event ) {
         const pos = this.getCanvasRelativePos( event );
+
         this.pickPos.x = ( pos.x / this.canvas.width ) *  2 - 1;
-        this.pickPos.y = (pos.y / this.canvas.height) * -2 + 1;  // note we flip Y
+        this.pickPos.y = ( pos.y / this.canvas.height ) * -2 + 1;  // note we flip Y
     }
 
     clearPickPos() {

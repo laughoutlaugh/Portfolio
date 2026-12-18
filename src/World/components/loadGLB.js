@@ -5,14 +5,13 @@ async function loadGLB( modelURL = '' ) {
 
     try {
 
-        const modelData = await loader.loadAsync( modelURL );
-        console.log( 'Loaded model data', modelData );
-
-        return modelData;
+        return await loader.loadAsync( modelURL );
 
     } catch ( error ) {
+
         console.error( 'Failed to load model', error );
         throw error;
+
     }
 }
 

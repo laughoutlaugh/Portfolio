@@ -6,6 +6,8 @@ import { Loop } from './systems/Loop';
 import { Composer } from './systems/Composer';
 import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
+import { createCanvasTexture } from './systems/HTMLTexturing/createCanvasTexture';
+import { convertHTML } from './systems/HTMLTexturing/htmlToCanvas';
 
 // Components
 import { createCamera } from './components/camera';
@@ -18,12 +20,18 @@ import { CSSObject } from './components/CSS3DScene/CSSObject';
 
 // TESTING
 import { createControls } from './systems/controls';
+import { PlaneGeometry, MeshBasicMaterial, Mesh } from 'three';
 
 let camera, rendererGL, rendererCSS, sceneGL, sceneCSS, loop, resizerGL, resizerCSS,
-    composer, pointerTracker, interactionManager, cssObject;
+    composer, pointerTracker, interactionManager, cssObject, controls;
+
+// ===============================
+// =========== TESTING ===========
+// ===============================
+let testPlane;
 
 class World {
-    constructor( container, elementCSS,  ) {
+    constructor( container, elementCSS ) {
 
         // --=== Infrastructure ===--
         camera = createCamera();
@@ -52,13 +60,26 @@ class World {
         container.append( stats.dom );
          */
 
-        //const controls = createControls( camera, rendererGL.domElement );
-
+        // --=== CSS3D Stuff ( temp ) ===--
         cssObject = new CSSObject( elementCSS );
         sceneCSS.add( cssObject.object );
-        //sceneGL.add( cssObject.renderHole );
 
 
+        // ===============================
+        // =========== TESTING ===========
+        // ===============================
+
+        testPlane = new Mesh(
+            new PlaneGeometry( 1.9, 1.3 ),
+            new MeshBasicMaterial({})
+        );
+        sceneGL.add( testPlane );
+        testPlane.position.set( 1.2, 4, -1.5 );
+        testPlane.rotation.y = -Math.PI / 24;
+
+        // ===============================
+        // =========== TESTING ===========
+        // ===============================
 
 
         // --=== Mouse Tracking ===--
@@ -84,12 +105,27 @@ class World {
         resizerCSS = new Resizer( container, camera, rendererCSS );
     }
 
-    async init() {
+    async init( elementCSS ) {
+
+        // ===============================
+        // =========== TESTING ===========
+        // ===============================
+
+        // async html to image function
+        console.log( elementCSS );
+        console.log( elementCSS.getBoundingClientRect() );
+
+        await convertHTML( elementCSS, testPlane );
+        //testPlane.material = createCanvasTexture( await convertHTML( elementCSS ) );
+
+        // set testPlane material to new canvas texture
+
 
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
 
         const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftScreen.glb' ));
         const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightScreen.glb' ));
+        console.log( 'Screens loaded', leftScreen.mesh );
 
         interactionManager.interactableObjects.push( leftScreen, rightScreen );
 
