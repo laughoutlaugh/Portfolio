@@ -1,10 +1,11 @@
-import { WebGLRenderer } from 'three';
+import { WebGLRenderer, ACESFilmicToneMapping, SRGBColorSpace } from 'three';
 
 function createRendererGL() {
     const renderer = new WebGLRenderer({
-        antialias: true,
-        alpha: true,
+        antialias: false
     });
+
+    renderer.setPixelRatio( 1 );
 
     // turn on soft shadows
     renderer.shadowMap.enabled = true;
@@ -15,7 +16,10 @@ function createRendererGL() {
     renderer.shadowMapWidth = 512;
     renderer.shadowMapHeight = 512;
 
-    //renderer.toneMapping = NeutralToneMapping;
+    // color correct
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
 
     return renderer;
 }

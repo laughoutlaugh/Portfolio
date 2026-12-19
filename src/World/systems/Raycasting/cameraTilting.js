@@ -1,4 +1,4 @@
-import {MathUtils} from "three";
+import { MathUtils } from 'three';
 
 function adjustCamera( camera, targetPick ) {
 

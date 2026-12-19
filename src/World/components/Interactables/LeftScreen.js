@@ -1,4 +1,7 @@
 import { Interactable } from './Interactable';
+import { MeshLambertMaterial } from 'three';
+import { applyPSXMaterial } from '/threejs-psx-shader-main/index.js'
+
 
 class LeftScreen extends Interactable {
     constructor( modelData ) {
@@ -26,6 +29,16 @@ class LeftScreen extends Interactable {
         console.log( 'Left Screen!' );
     }
 
+    convertTexture() {
+
+        const material = applyPSXMaterial(
+            new MeshLambertMaterial( {map: this.mesh.material.map} ),
+            { snap: true, affine: 0.75 }
+        );
+
+        this.mesh.material = material;
+
+    }
 
 }
 
