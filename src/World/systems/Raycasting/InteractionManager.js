@@ -7,6 +7,7 @@ class InteractionManager {
 
         this.camera = camera;
         this.pickPos = { x: -10000, y: -10000 };
+        this.lastUVCoord = { x: 0, y: 0 };
 
         this.interactableObjects = []
     }
@@ -17,12 +18,6 @@ class InteractionManager {
 
     pick() {
 
-        // restore the color if there is a picked object
-        if ( this.pickedObject ) {
-            this.pickedObject.material.emissive.setHex( this.pickedObjectSavedColor );
-            this.pickedObject = undefined;
-        }
-
         // cast a ray through the frustum
         this.raycaster.setFromCamera( this.pickPos, this.camera );
 
@@ -32,12 +27,46 @@ class InteractionManager {
         if ( intersectedObjects.length ) {
             // pick first object, its closest
             this.pickedObject = intersectedObjects[ 0 ].object;
+            this.uv = intersectedObjects[ 0 ].uv;
 
-            // save its color
-            this.pickedObjectSavedColor = this.pickedObject.material.emissive.getHex();
+            // only call object if mouse position changes
+            if ( this.uv.x !== this.lastUVCoord.x || this.uv.y !== this.lastUVCoord.y ) {
+                this.callObjectEnter();
+                this.lastUVCoord = this.uv;
+            }
+        } else {
+            this.callObjectExit()
+            this.pickedObject = null;
+        }
+    }
 
-            // set its emissive color to orange
-            this.pickedObject.material.emissive.setHex( 0x993300 );
+    callObjectEnter() {
+
+        if ( this.pickedObject.parent ) { // if object is in group
+
+            this.pickedObject.parent.onHover( this.uv ); // call relevant group function
+
+        } else if ( this.pickedObject ) {
+
+            console.log( this.pickedObject );
+
+        }
+    }
+
+    callObjectExit() {
+
+        if ( this.pickedObject == null ) {
+            return;
+        }
+
+        if ( this.pickedObject.parent ) { // if object is in group
+
+            this.pickedObject.parent.onHoverExit(); // call relevant group function
+
+        } else if ( this.pickedObject ) {
+
+            console.log( this.pickedObject );
+
         }
     }
 

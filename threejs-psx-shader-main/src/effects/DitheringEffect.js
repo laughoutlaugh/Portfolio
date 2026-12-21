@@ -108,6 +108,7 @@ export class DitheringEffect extends PSXEffect {
       uLevels: { value: 31 },
     } );
 
+
     this.settings = {
       pattern: 'psx',
       mode: 'add',

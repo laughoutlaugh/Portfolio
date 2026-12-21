@@ -19,7 +19,7 @@ function createRendererGL() {
     // color correct
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1;
+    renderer.toneMappingExposure = 10;
 
     return renderer;
 }

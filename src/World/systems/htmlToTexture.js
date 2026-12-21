@@ -11,6 +11,7 @@ async function convertHTMLToTexture ( domNode, targetMesh ) {
         .then(( canvas ) => {
 
             const texture = new CanvasTexture( canvas );
+            console.log( canvas );
 
             targetMesh.material = new MeshStandardMaterial( {map: texture} );
 
