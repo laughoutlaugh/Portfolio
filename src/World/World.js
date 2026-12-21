@@ -67,6 +67,9 @@ class World {
             pointerTracker.clearPickPos( event );
 
         });
+        window.addEventListener( 'click', ( event ) => {
+            interactionManager.handleClick();
+        })
 
         // --=== Loop and Resizing ===--
         loop = new Loop( camera, scene, renderer, () => psxShader.render() );

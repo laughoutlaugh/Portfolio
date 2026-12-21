@@ -1,4 +1,5 @@
 import { Raycaster } from 'three';
+import {LeftScreen} from "../../components/Interactables/LeftScreen";
 
 class InteractionManager {
     constructor( scene, camera) {
@@ -43,13 +44,10 @@ class InteractionManager {
     callObjectEnter() {
 
         if ( this.pickedObject.parent ) { // if object is in group
-
             this.pickedObject.parent.onHover( this.uv ); // call relevant group function
 
         } else if ( this.pickedObject ) {
-
             console.log( this.pickedObject );
-
         }
     }
 
@@ -68,6 +66,18 @@ class InteractionManager {
             console.log( this.pickedObject );
 
         }
+    }
+
+    handleClick() {
+
+        if ( this.pickedObject.parent ) {
+            this.pickedObject.parent.onClick( this.camera );
+
+        } else if ( this.pickedObject ) {
+            this.pickedObject.onClick( this.camera );
+        }
+
+
     }
 
     tick( delta ) {
