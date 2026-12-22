@@ -1,5 +1,6 @@
 import { Interactable } from './Interactable';
 import { LayeredCanvasTexture } from '../LayeredCanvasTexture';
+import { TextureElement } from "../../systems/Raycasting/TextureElement";
 import { MeshLambertMaterial } from 'three';
 import { applyPSXMaterial } from '/threejs-psx-shader-main/index.js'
 
@@ -9,13 +10,14 @@ class LeftScreen extends Interactable {
         super( modelData );
 
         this.layeredCanvasTexture = null;
-        this.desktop = null;
-        this.dock = null;
-        this.setTextureInteractables();
+        this.textureElements = null;
+        this.setTextureElements();
         this.currentElem = null;
+        this.lastElem = null;
         this.updateCanvas = false;
 
         this.mesh = this.scene.getObjectByName( 'leftScreen' );
+        this.saveHex = this.mesh.material.emissive.getHex();
 
         if ( this.mesh ) this.add( this.mesh );
 
@@ -31,69 +33,82 @@ class LeftScreen extends Interactable {
 
     }
 
-    onHover( uv ) {
+    onHoverUV( uv ) {
 
-        const mousePos = { 'x': (uv.x * this.layeredCanvasTexture.width).toFixed( 2 ),
-                        'y': (uv.y * this.layeredCanvasTexture.height).toFixed( 2 ) };
+        const mousePos = { 'x': (uv.x * this.layeredCanvasTexture.width),
+                        'y': (uv.y * this.layeredCanvasTexture.height) };
 
+        this.lastElem = this.currentElem;
         this.findElement( mousePos ); // updates this.currentElem
+
+        if ( this.lastElem !== this.currentElem ) {
+            this.onHoverExit();
+        }
 
         if ( this.updateCanvas ) {
             if ( this.currentElem ) {
 
-                this.highlightElement( this.currentElem );
+                this.highlightElement( this.currentElem.bounds );
                 this.updateCanvas = false;
 
             } else {
 
-                this.elemHoverExit();
+                this.onHoverExit();
                 this.updateCanvas = false;
 
             }
         }
     }
 
-    elemHoverExit() {
+    onHoverMesh() {
+
+        this.mesh.material.emissive.setHex( 0x993300 );
+
+    }
+
+    onHoverExit() {
 
         this.layeredCanvasTexture.clearHighlight();
+        this.mesh.material.emissive.setHex( this.saveHex );
 
     }
 
     onClick( cam ) {
 
-        if ( this.currentElem === this.desktop.code ) {
-            cam.position.set( 1.4, 4.5, 0 );
-            console.log( 'CODE' );
-        } else if ( this.currentElem === this.desktop.art ) {
-            console.log( 'ART' );
+        if ( this.currentElem ) {
+            this.highlightElement( this.currentElem.bounds );
+            if (this.currentElem.id === 'code') {
+                cam.setMark('code');
+                console.log('CODE');
+            } else if (this.currentElem.id === 'art') {
+                cam.setMark('art');
+                console.log('ART');
+            }
         }
-
     }
 
     findElement( mousePos ) {
 
-        if ( this.containsPoint( mousePos, this.desktop.main ) ) {
-            for ( let [key,value] of Object.entries(this.desktop) ) {
-                if ( key !== 'main' ) {
-                    if ( this.containsPoint(mousePos, value) ) {
-                        if ( value === this.currentElem ) {
-                            break; // if in same elem => end loop
-                        } else if ( value !== this.currentElem ) {
-                            this.currentElem = value;
-                            this.updateCanvas = true;
-                            break; // if in new elem => set and end loop
-                        }
-                    } else if ( key === 'art' ) { // if not in last entry
-                        this.currentElem = null;
-                        this.updateCanvas = true; // if not in elems => set null
-
+        for ( const elem of this.textureElements ) {
+            if ( elem.parent === 'desktop' ) {
+                if ( this.containsPoint( mousePos, elem.bounds )) {
+                    if ( elem === this.currentElem ) {
+                        break; // if in current elem => end loop
+                    } else if ( elem !== this.currentElem ) {
+                        this.currentElem = elem;
+                        this.updateCanvas = true;
+                        break; // if in new elem => set to current elem and end loop
                     }
+                } else if ( elem === this.textureElements[ this.textureElements.length - 1 ] ) {
+                    this.currentElem = null;
+                    this.updateCanvas = true; // if not in elems => set null
                 }
+            } else if ( elem.parent === 'dock' ) {
+                console.log( 'DOCK' );
+            } else {
+                console.log( 'not desktop or dock');
             }
-        } else if ( this.currentElem !== this.dock ) {
-            this.currentElem = this.dock.main;
         }
-
     }
 
     highlightElement( elemBounds ) {
@@ -109,13 +124,12 @@ class LeftScreen extends Interactable {
             point.y <= rect.y2;
     }
 
-    setTextureInteractables() {
+    setTextureElements() {
 
-        this.desktop = {
-            main: { x1: 0, y1: 0, x2: 512, y2: 270 },
-            code: { x1: 58, y1: 20, x2: 243, y2: 250 },
-            art: { x1: 270, y1: 20, x2: 458, y2: 250 }
-        };
+        this.textureElements = [
+            new TextureElement( 'code', 'desktop', { x1: 58, y1: 20, x2: 243, y2: 250 }),
+            new TextureElement( 'art', 'desktop', { x1: 270, y1: 20, x2: 458, y2: 250 } )
+        ];
 
         // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
         // Change image to have Blender, GIMP, Godot, Krita, Webstorm, Pycharm

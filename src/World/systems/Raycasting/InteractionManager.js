@@ -2,13 +2,16 @@ import { Raycaster } from 'three';
 import {LeftScreen} from "../../components/Interactables/LeftScreen";
 
 class InteractionManager {
-    constructor( scene, camera) {
+    constructor( scene, camManager ) {
         this.raycaster = new Raycaster();
         this.pickedObject = null;
 
-        this.camera = camera;
+        this.camManager = camManager;
+        this.camera = camManager.camera;
+
         this.pickPos = { x: -10000, y: -10000 };
         this.lastUVCoord = { x: 0, y: 0 };
+        this.lastObject = null;
 
         this.interactableObjects = []
     }
@@ -30,57 +33,54 @@ class InteractionManager {
             this.pickedObject = intersectedObjects[ 0 ].object;
             this.uv = intersectedObjects[ 0 ].uv;
 
+            if ( this.pickedObject !== this.lastObject ) { this.callObjectExit( this.lastObject ) }
+
             // only call object if mouse position changes
             if ( this.uv.x !== this.lastUVCoord.x || this.uv.y !== this.lastUVCoord.y ) {
                 this.callObjectEnter();
                 this.lastUVCoord = this.uv;
             }
         } else {
-            this.callObjectExit()
             this.pickedObject = null;
+            this.callObjectExit( this.pickedObject )
         }
     }
 
     callObjectEnter() {
 
-        if ( this.pickedObject.parent ) { // if object is in group
-            this.pickedObject.parent.onHover( this.uv ); // call relevant group function
+        if ( this.camManager.mark === 'main' ) {
+            this.pickedObject.parent.onHoverUV( this.uv );
 
-        } else if ( this.pickedObject ) {
-            console.log( this.pickedObject );
+        } else if ( this.camManager.mark === 'code' ) {
+            this.pickedObject.parent.onHoverMesh();
         }
     }
 
-    callObjectExit() {
+    callObjectExit( object ) {
 
-        if ( this.pickedObject == null ) {
-            return;
-        }
-
-        if ( this.pickedObject.parent ) { // if object is in group
-
-            this.pickedObject.parent.onHoverExit(); // call relevant group function
-
-        } else if ( this.pickedObject ) {
-
-            console.log( this.pickedObject );
-
+        if ( object == null ) {
+            for ( const obj of this.interactableObjects ) {
+                obj.onHoverExit();
+            }
+        } else {
+            object.parent.onHoverExit();
         }
     }
 
     handleClick() {
 
         if ( this.pickedObject.parent ) {
-            this.pickedObject.parent.onClick( this.camera );
+            this.pickedObject.parent.onClick( this.camManager );
 
         } else if ( this.pickedObject ) {
-            this.pickedObject.onClick( this.camera );
+            this.pickedObject.onClick( this.camManager );
         }
 
 
     }
 
     tick( delta ) {
+        if ( this.pickedObject !== null ) { this.lastObject = this.pickedObject }
         this.pick();
     }
 }

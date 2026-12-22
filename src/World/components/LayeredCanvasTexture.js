@@ -50,7 +50,6 @@ class LayeredCanvasTexture {
         this.texture.needsUpdate = true;
 
     }
-
 }
 
 export { LayeredCanvasTexture };

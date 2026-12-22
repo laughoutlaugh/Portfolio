@@ -1,5 +1,5 @@
 // Components
-import { createCamera } from './components/camera';
+import { CameraManager } from './components/CameraManager';
 import { createScene } from './components/scene';
 import { loadGLB } from './components/loadGLB';
 import { setupRoom } from './components/StaticMeshes/setupRoom'
@@ -19,13 +19,14 @@ import { adjustCamera } from "./systems/Raycasting/cameraSway";
 import { convertHTMLToTexture } from "./systems/htmlToTexture";
 
 
-let camera, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager, psxShader;
+let camera, camManager, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager, psxShader;
 
 class World {
     constructor( container ) {
 
         // --=== Infrastructure ===--
-        camera = createCamera();
+        camManager = new CameraManager();
+        camera = camManager.camera;
 
         // --=== Renderers ===--
         // --- WebGL ---
@@ -46,7 +47,7 @@ class World {
 
         // --=== Mouse Tracking & Raycasting ===--
         pointerTracker = new PointerTracker( renderer.domElement );
-        interactionManager = new InteractionManager( scene, camera );
+        interactionManager = new InteractionManager( scene, camManager );
 
         window.addEventListener( 'mousemove', ( event ) => {
 
