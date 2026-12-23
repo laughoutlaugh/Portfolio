@@ -9,7 +9,7 @@ class InteractionManager {
         this.camManager = camManager;
         this.camera = camManager.camera;
 
-        this.pickPos = { x: -10000, y: -10000 };
+        this.pickPos = { x: -10000, y: -10000 }; // not over any interactable objects
         this.lastUVCoord = { x: 0, y: 0 };
         this.lastObject = null;
 
@@ -33,6 +33,8 @@ class InteractionManager {
             this.pickedObject = intersectedObjects[ 0 ].object;
             this.uv = intersectedObjects[ 0 ].uv;
 
+            // end hover if picked object has changed to new object between ticks
+            // ( this stops multiple objects from being highlighted at once )
             if ( this.pickedObject !== this.lastObject ) { this.callObjectExit( this.lastObject ) }
 
             // only call object if mouse position changes
@@ -48,38 +50,43 @@ class InteractionManager {
 
     callObjectEnter() {
 
-        if ( this.camManager.mark === 'main' ) {
+        // if camera is at the camera position mark where the picked object is the focus
+        if ( this.camManager.mark === this.pickedObject.parent.CAMMARK ) {
             this.pickedObject.parent.onHoverUV( this.uv );
 
-        } else if ( this.camManager.mark === 'code' ) {
+        // if camera is not at the camera position mark where the picked object is the focus
+        } else if ( this.camManager.mark !== this.pickedObject.parent.CAMMARK ) {
             this.pickedObject.parent.onHoverMesh();
         }
     }
 
     callObjectExit( object ) {
 
+        // if cursor is not over interactable object
         if ( object == null ) {
             for ( const obj of this.interactableObjects ) {
-                obj.onHoverExit();
+                obj.onHoverExit(); // make sure no objects are highlighted
             }
-        } else {
+        } else { // cursor is over interactable object
             object.parent.onHoverExit();
         }
     }
 
     handleClick() {
 
-        if ( this.pickedObject.parent ) {
-            this.pickedObject.parent.onClick( this.camManager );
+        // if camera is at the camera position mark where the picked object is the focus
+        if ( this.camManager.mark === this.pickedObject.parent.CAMMARK ) {
+            this.pickedObject.parent.onClickUV( this.camManager );
 
-        } else if ( this.pickedObject ) {
-            this.pickedObject.onClick( this.camManager );
+            // if camera is not at the camera position mark where the picked object is the focus
+        } else if ( this.camManager.mark !== this.pickedObject.parent.CAMMARK ) {
+            this.pickedObject.parent.onClickMesh( this.camManager );
         }
-
 
     }
 
     tick( delta ) {
+        // when non-null object is picked update this.lastObject
         if ( this.pickedObject !== null ) { this.lastObject = this.pickedObject }
         this.pick();
     }

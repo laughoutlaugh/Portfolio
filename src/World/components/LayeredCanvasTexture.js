@@ -31,13 +31,14 @@ class LayeredCanvasTexture {
 
     createHighlight( coords ) {
 
+        // convert coords to width and height
         const width = coords.x2 - coords.x1;
         const height = coords.y2 - coords.y1;
 
         this.finalCtx.fillStyle = "#777373";
         this.finalCtx.globalAlpha = 0.3;
         this.finalCtx.fillRect( coords.x1, coords.y1, width, height );
-        this.finalCtx.globalAlpha = 1;
+        this.finalCtx.globalAlpha = 1; // correct for future canvas drawing
 
         this.texture.needsUpdate = true;
 

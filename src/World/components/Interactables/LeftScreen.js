@@ -9,12 +9,15 @@ class LeftScreen extends Interactable {
     constructor( modelData ) {
         super( modelData );
 
-        this.layeredCanvasTexture = null;
-        this.textureElements = null;
+        this.layeredCanvasTexture = null;   // dynamic canvas texture
+        this.textureElements = null;        // interactable in-texture elements
         this.setTextureElements();
-        this.currentElem = null;
-        this.lastElem = null;
+
+        this.currentElem = null;            // element that cursor is currently over
+        this.lastElem = null;               // previous element that cursor was over
         this.updateCanvas = false;
+
+        this.CAMMARK = 'main';              // the camera position mark where this object is the focus
 
         this.mesh = this.scene.getObjectByName( 'leftScreen' );
         this.saveHex = this.mesh.material.emissive.getHex();
@@ -73,9 +76,9 @@ class LeftScreen extends Interactable {
 
     }
 
-    onClick( cam ) {
+    onClickUV( cam ) {
 
-        if ( this.currentElem ) {
+        if ( this.currentElem ) { // if the cursor is over an interactable element
             this.highlightElement( this.currentElem.bounds );
             if (this.currentElem.id === 'code') {
                 cam.setMark('code');
@@ -85,6 +88,12 @@ class LeftScreen extends Interactable {
                 console.log('ART');
             }
         }
+    }
+
+    onClickMesh( cam ) {
+
+        cam.setMark( this.CAMMARK );
+
     }
 
     findElement( mousePos ) {

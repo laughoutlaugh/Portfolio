@@ -15,9 +15,6 @@ import { InteractionManager } from './systems/Raycasting/InteractionManager';
 import { createPSXShader } from "./systems/Rendering/psxShader";
 import { adjustCamera } from "./systems/Raycasting/cameraSway";
 
-// testing
-import { convertHTMLToTexture } from "./systems/htmlToTexture";
-
 
 let camera, camManager, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager, psxShader;
 
