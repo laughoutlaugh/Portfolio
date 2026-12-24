@@ -1,4 +1,8 @@
-import { PerspectiveCamera } from 'three';
+import { PerspectiveCamera, MathUtils, Object3D } from 'three';
+
+/**
+ * Start camera further, then zoom in
+ */
 
 class CameraManager {
     constructor() {
@@ -9,29 +13,42 @@ class CameraManager {
             15, // far clipping plain ( 100 m )
         );
 
+        this.rig = new Object3D();
+        this.rig.add( this.camera );
+
         // positions of different sections of website
         this.MARKS = {
-            main: { x: -0.8, y: 4.3, z: 0.1 },
-            code: { x: 1.4, y: 4.5, z: 0 },
-            art: { x: 0.4, y: 6.8, z: 0.8 }
+            main: { x: -1, y: 4.4, z: 0.1, rx: -9, ry: 0 },
+            code: { x: 1.4, y: 4.5, z: 0, rx: -9, ry: 0 },
+            art: { x: 0.4, y: 6.8, z: 0.8, rx: -9, ry: 0 },
+            about: { x: -4.2, y: 5.2, z: 0.8, rx: 0, ry: 87 },
         }
 
         this.mark = null; // current position
+        this.swayStrength = 4;
 
         this.setMark( 'main' );
-        this.camera.rotation.x = -Math.PI / 20; // constant low tilt rotation
 
     }
 
     setMark( mark ) {
         if ( this.MARKS[mark] ) {
-            this.camera.position.setX(this.MARKS[mark].x);
-            this.camera.position.setY(this.MARKS[mark].y);
-            this.camera.position.setZ(this.MARKS[mark].z);
+            this.rig.position.setX( this.MARKS[mark].x) ;
+            this.rig.position.setY( this.MARKS[mark].y) ;
+            this.rig.position.setZ( this.MARKS[mark].z) ;
+            this.rig.rotation.y = ( MathUtils.degToRad(this.MARKS[mark].ry) );
+            this.rig.rotation.x = ( MathUtils.degToRad(this.MARKS[mark].rx) );
             this.mark = mark;
         } else {
             console.log( 'Mark not found! Check CameraManger.marks for options' );
         }
+    }
+
+    adjustCamera( targetPick ) {
+
+        this.camera.rotation.y = MathUtils.degToRad( - ( targetPick.x * this.swayStrength ) );
+        this.camera.rotation.x = MathUtils.degToRad( ( targetPick.y * this.swayStrength ) );
+
     }
 }
 

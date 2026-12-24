@@ -11,7 +11,6 @@ class Interactable extends Group {
 
         this.scene = modelData.scene;
 
-        this.enabled = true;
 
     } catch ( error ) {
         console.log( 'Base class failed to load modelData', error );
@@ -22,8 +21,9 @@ class Interactable extends Group {
     }
 
     onHoverMesh() {
-        // Implement by subclasses
+        // Implemented by subclasses
     }
+
 
     onHoverExit() {
         // Implemented by subclasses

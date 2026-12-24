@@ -5,6 +5,7 @@ import { loadGLB } from './components/loadGLB';
 import { setupRoom } from './components/StaticMeshes/setupRoom'
 import { LeftScreen } from './components/Interactables/LeftScreen';
 import { RightScreen } from './components/Interactables/RightScreen';
+import { SchoolID } from './components/Interactables/SchoolID';
 
 // Systems
 import { createRendererGL } from './systems/Rendering/renderer';
@@ -13,10 +14,10 @@ import { Loop } from './systems/Loop';
 import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
 import { createPSXShader } from "./systems/Rendering/psxShader";
-import { adjustCamera } from "./systems/Raycasting/cameraSway";
 
 
-let camera, camManager, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager, psxShader;
+let camera, camManager, camRig, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager,
+    psxShader;
 
 class World {
     constructor( container ) {
@@ -24,6 +25,8 @@ class World {
         // --=== Infrastructure ===--
         camManager = new CameraManager();
         camera = camManager.camera;
+        camRig = camManager.rig;
+        camManager.setMark( 'code' );
 
         // --=== Renderers ===--
         // --- WebGL ---
@@ -53,7 +56,7 @@ class World {
             let pickPos = pointerTracker.getPickPos();
             interactionManager.setPickPos( pickPos );
 
-            adjustCamera( camera, pickPos );
+            camManager.adjustCamera( pickPos );
 
         } );
         window.addEventListener( 'mouseout', ( event ) => {
@@ -76,6 +79,8 @@ class World {
         resizerGL = new Resizer( container, camera, renderer );
         resizerPSX = new Resizer( container, camera, psxShader );
 
+        scene.add( camRig );
+
     }
 
     async init( document ) {
@@ -85,12 +90,16 @@ class World {
 
         const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftScreen.glb' ));
         leftScreen.convertToCanvasTexture( document );
+
         const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightScreen.glb' ));
+        rightScreen.convertToCanvasTexture( document );
         console.log( 'Screens loaded', leftScreen.mesh );
 
-        interactionManager.interactableObjects.push( leftScreen, rightScreen );
+        const schoolID = new SchoolID( await loadGLB( '/blender-scene/schoolID.glb' ));
 
-        scene.add( room, leftScreen, rightScreen );
+        interactionManager.interactableObjects.push( leftScreen, rightScreen, schoolID );
+
+        scene.add( room, leftScreen, rightScreen, schoolID );
 
     }
 
