@@ -1,5 +1,6 @@
 import { Group } from 'three';
-
+import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
+import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
 
 /**
  * Change GLB files to only include screen models. Monitor models are not used in interation; simplifies implementation.
@@ -10,6 +11,8 @@ class Interactable extends Group {
         super();
 
         this.scene = modelData.scene;
+        this.saveMaterial = modelData.scene.children[0].material;
+        this.saveRenderOrder = modelData.scene.children[0].renderOrder;
 
 
     } catch ( error ) {

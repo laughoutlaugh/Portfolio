@@ -9,8 +9,8 @@ class CameraManager {
         this.camera = new PerspectiveCamera(
             50, // fov
             window.innerWidth / window.innerHeight, // aspect ratio
-            0.1, // near clipping plain ( 10 cm )
-            15, // far clipping plain ( 100 m )
+            0.1, // near clipping plain
+            15, // far clipping plain
         );
 
         this.rig = new Object3D();
@@ -18,6 +18,8 @@ class CameraManager {
 
         // positions of different sections of website
         this.MARKS = {
+            lights: { x: 0, y: 7, z: 4, rx: -28, ry: 0 },
+            dev: { x: 0, y: 5.3, z: 3, rx: -15, ry: 0 },
             main: { x: -1, y: 4.4, z: 0.1, rx: -9, ry: 0 },
             code: { x: 1.4, y: 4.5, z: 0, rx: -9, ry: 0 },
             art: { x: 0.4, y: 6.8, z: 0.8, rx: -9, ry: 0 },

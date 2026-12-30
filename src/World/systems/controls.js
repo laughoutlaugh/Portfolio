@@ -6,7 +6,6 @@ function createControls( camera, canvas ){
     controls.target.set( -0.8, 4.2, -0.1 );    // target of controls
     controls.update();
 
-    //
     controls.tick = () => {
         controls.update();
     }

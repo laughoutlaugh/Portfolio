@@ -1,5 +1,7 @@
 import { Screen } from './Screen';
 import {TextureElement} from "./TextureElement";
+import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
+import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
 
 class RightScreen extends Screen {
     constructor( modelData ) {
@@ -10,7 +12,6 @@ class RightScreen extends Screen {
         this.CAMMARK = 'code';              // the camera position mark where this object is the focus
 
         this.mesh = this.scene.getObjectByName( 'rightScreen' );
-        this.saveHex = this.mesh.material.emissive.getHex();
 
         if ( this.mesh ) this.add( this.mesh );
 
@@ -25,7 +26,6 @@ class RightScreen extends Screen {
     }
 
     onHoverMesh() {
-        this.mesh.material.emissive.setHex( 0x993300 );
     }
 
     onClickUV( cam ) {

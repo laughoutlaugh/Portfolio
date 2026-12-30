@@ -15,9 +15,18 @@ import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
 import { createPSXShader } from "./systems/Rendering/psxShader";
 
+// test
+import { TextureLoader } from 'three';
+import { createStripeShaderMat } from "./systems/Raycasting/highlightShader";
 
 let camera, camManager, camRig, renderer, scene, loop, resizerGL, resizerPSX , pointerTracker, interactionManager,
     psxShader;
+
+/*
+- Outline highlights
+- Bloom effect
+
+ */
 
 class World {
     constructor( container ) {
@@ -26,7 +35,7 @@ class World {
         camManager = new CameraManager();
         camera = camManager.camera;
         camRig = camManager.rig;
-        camManager.setMark( 'code' );
+        camManager.setMark( 'main' );
 
         // --=== Renderers ===--
         // --- WebGL ---
@@ -85,6 +94,8 @@ class World {
 
     async init( document ) {
 
+        const loader = new TextureLoader();
+
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
         console.log( 'Room loaded', room );
 
@@ -105,8 +116,7 @@ class World {
 
     // --=== Scene Rendering ===--
     render() {  // render single frame
-        rendererGL.render( sceneGL, camera );
-        rendererCSS.render( sceneCSS, camera );
+        renderer.render( scene, camera );
     }
 
     start() {   // initiate loop

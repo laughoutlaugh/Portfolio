@@ -12,6 +12,8 @@ class Screen extends Interactable {
         this.currentElem = null;            // element that cursor is currently over
         this.lastElem = null;               // previous element that cursor was over
         this.updateCanvas = false;
+        this.useOutlineEffect = false;
+        this.useHighlightEffect = false;
 
     }
 
@@ -56,7 +58,7 @@ class Screen extends Interactable {
     onHoverExit() {
 
         this.layeredCanvasTexture.clearHighlight();
-        this.mesh.material.emissive.setHex( this.saveHex );
+        this.mesh.material = this.saveMaterial;
 
     }
 
@@ -65,8 +67,6 @@ class Screen extends Interactable {
     }
 
     onClickMesh( cam ) {
-
-        cam.setMark( this.CAMMARK );
 
     }
 

@@ -1,20 +1,54 @@
-import { AmbientLight, MeshLambertMaterial } from 'three';
+import { AmbientLight, PointLight, DirectionalLight, HemisphereLight, SpotLight } from 'three';
+import { PointLightHelper, DirectionalLightHelper, SpotLightHelper } from 'three';
+import { MeshLambertMaterial } from 'three';
 import { applyPSXMaterial } from '/threejs-psx-shader-main/index.js'
 
 
 function setupRoom( roomData ) {
 
-    let shadowCastingMeshes = [];
-    let shadowReceivingMeshes = [];
-    let vertexSnappingMeshes = [];
+    const shadowCastingMeshes = [
+        roomData.scene.getObjectByName( 'leftMonitor' ),
+        roomData.scene.getObjectByName( 'rightMonitor' ),
+        roomData.scene.getObjectByName( 'ballRed' ),
+        roomData.scene.getObjectByName( 'birdCage' ),
+        roomData.scene.getObjectByName( 'cassetteStorage' ),
+        roomData.scene.getObjectByName( 'desk' ),
+        roomData.scene.getObjectByName( 'headphones' ),
+        roomData.scene.getObjectByName( 'microphone' ),
+        roomData.scene.getObjectByName( 'miniBin' ),
+        roomData.scene.getObjectByName( 'miniCrate' ),
+        roomData.scene.getObjectByName( 'phone' ),
+        roomData.scene.getObjectByName( 'shoppingCart' ),
+    ];
+    const shadowReceivingMeshes = [
+        roomData.scene.getObjectByName( 'backStickers' ),
+        roomData.scene.getObjectByName( 'ballRed' ),
+        roomData.scene.getObjectByName( 'booksLeft' ),
+        roomData.scene.getObjectByName( 'booksRight' ),
+        roomData.scene.getObjectByName( 'cassetteStorage' ),
+        roomData.scene.getObjectByName( 'desk' ),
+        roomData.scene.getObjectByName( 'drawingTablet' ),
+        roomData.scene.getObjectByName( 'headphones' ),
+        roomData.scene.getObjectByName( 'keyboard' ),
+        roomData.scene.getObjectByName( 'miniBin' ),
+        roomData.scene.getObjectByName( 'miniCrate' ),
+        roomData.scene.getObjectByName( 'stars' ),
+        roomData.scene.getObjectByName( 'topTrinkets' ),
+        roomData.scene.getObjectByName( 'webcam' ),
+    ];
 
     correctAlphas( roomData );
-    //convertPSX( roomData );
+    enableShadows( shadowCastingMeshes, shadowReceivingMeshes );
 
     const light = new AmbientLight();
     light.position.set( 0, 5, 0 );
-
     roomData.scene.children.push( light );
+
+    const lights = createLights();
+
+    for ( const light of lights) {
+        //roomData.scene.children.push( light );
+    }
 
     return roomData.scene;
 }
@@ -33,6 +67,34 @@ function correctAlphas( room ) {
         object.material.alphaTest = 0.5;
         object.material.depthWrite = true;
     }
+}
+
+function enableShadows( shadowCastingMeshes, shadowReceivingMeshes ) {
+
+    for ( const mesh of shadowCastingMeshes ) {
+        mesh.castShadow = true;
+    }
+
+    for ( const mesh of shadowReceivingMeshes ) {
+        mesh.receiveShadow = true;
+    }
+}
+
+function createLights() {
+    const hemiLight = new HemisphereLight( '#b2c5d6', '#1F2B57', 1.2 );
+
+    const dirLightLeft = new DirectionalLight( '#54648A', 15 );
+    const dirLightLeftHelp = new DirectionalLightHelper( dirLightLeft );
+    dirLightLeft.position.set( -2.5, 5.5, 0.4 );
+    dirLightLeft.rotation.z = Math.PI / 3;
+
+    const dirLightRight = new DirectionalLight( '#a38e61', 4 );
+    const dirLightRightHelp = new DirectionalLightHelper( dirLightRight );
+    dirLightRight.position.set( 2.6, 4, 0.8 );
+    dirLightRight.rotation.x = Math.PI / 2;
+    dirLightRight.rotation.z = -Math.PI / 5;
+
+    return [ hemiLight, dirLightLeft, dirLightLeftHelp, dirLightRight, dirLightRightHelp ];
 }
 
 function convertPSX( room ) {
@@ -72,19 +134,6 @@ function convertPSX( room ) {
 
 }
 
-// eventual shadow initialization
-/**
-function enableShadows() {
-
-    for ( const mesh of shadowCastingMeshes ) {
-        mesh.castShadow = true;
-    }
-
-    for ( const mesh of shadowReceivingMeshes ) {
-        mesh.receiveShadow = true;
-    }
-}
-**/
 
 
 export { setupRoom };

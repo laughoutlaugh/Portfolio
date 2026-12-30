@@ -1,4 +1,6 @@
 import { Interactable } from './Interactable';
+import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
+import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
 
 /**
  * draw back button on whiteboard
@@ -8,6 +10,7 @@ class SchoolID extends Interactable {
         super( modelData );
 
         this.mesh = this.scene.getObjectByName( 'schoolID' );
+        this.useOutline = true;
 
         if ( this.mesh ) this.add( this.mesh );
 
@@ -16,11 +19,14 @@ class SchoolID extends Interactable {
     }
 
     onHoverMesh() {
-        // ID-specific hover behavior
+        this.mesh.material = createStripeShaderMat( this.mesh );
+        return createOutline( this.mesh ); // pass outline mesh to InteractionManager
     }
 
     onHoverExit() {
-        // Restore normal appearance
+        this.mesh.material = this.saveMaterial; // overwrite shader highlight material
+        this.mesh.renderOrder = this.saveRenderOrder;
+        return this.useOutline;
     }
 
     onClickMesh( cam ) {

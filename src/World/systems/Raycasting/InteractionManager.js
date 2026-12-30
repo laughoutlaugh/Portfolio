@@ -1,5 +1,5 @@
 import { Raycaster } from 'three';
-import {LeftScreen} from "../../components/Interactables/LeftScreen";
+import { removeOutline } from './outlineEffect';
 
 class InteractionManager {
     constructor( scene, camManager ) {
@@ -8,12 +8,14 @@ class InteractionManager {
 
         this.camManager = camManager;
         this.camera = camManager.camera;
+        this.scene = scene;
 
         this.pickPos = { x: -10000, y: -10000 }; // not over any interactable objects
         this.lastUVCoord = { x: 0, y: 0 };
         this.lastObject = null;
 
         this.interactableObjects = []
+
     }
 
     setPickPos( pos ) {
@@ -26,7 +28,7 @@ class InteractionManager {
         this.raycaster.setFromCamera( this.pickPos, this.camera );
 
         // get the list of object the ray intersected
-        const intersectedObjects = this.raycaster.intersectObjects( this.interactableObjects );
+        const intersectedObjects = this.raycaster.intersectObjects( this.interactableObjects, true );
 
         if ( intersectedObjects.length ) {
             // pick first object, its closest
@@ -55,8 +57,11 @@ class InteractionManager {
             this.pickedObject.parent.onHoverUV( this.uv );
 
         // if camera is not at the camera position mark where the picked object is the focus
-        } else if ( this.camManager.mark !== this.pickedObject.parent.CAMMARK ) {
-            this.pickedObject.parent.onHoverMesh();
+        } else if ( this.camManager.mark !== this.pickedObject.parent.CAMMARK && this.lastObject !== this.pickedObject ) {
+            const outline = this.pickedObject.parent.onHoverMesh();
+            if ( outline ) { // if object returns outline object, add to scene
+                this.scene.add( outline );
+            }
         }
     }
 
@@ -65,20 +70,24 @@ class InteractionManager {
         // if cursor is not over interactable object
         if ( object == null ) {
             for ( const obj of this.interactableObjects ) {
-                obj.onHoverExit(); // make sure no objects are highlighted
+                const rmOutline = obj.onHoverExit(); // make sure no objects are highlighted
+                if ( rmOutline ) removeOutline( this.scene );
             }
         } else { // cursor is over interactable object
-            object.parent.onHoverExit();
+            const rmOutline = object.parent.onHoverExit();
+            if ( rmOutline ) removeOutline( this.scene );
         }
     }
 
     handleClick() {
 
+        if ( this.pickedObject == null ) return;
+
         // if camera is at the camera position mark where the picked object is the focus
         if ( this.camManager.mark === this.pickedObject.parent.CAMMARK ) {
             this.pickedObject.parent.onClickUV( this.camManager );
 
-            // if camera is not at the camera position mark where the picked object is the focus
+        // if camera is not at the camera position mark where the picked object is the focus
         } else if ( this.camManager.mark !== this.pickedObject.parent.CAMMARK ) {
             this.pickedObject.parent.onClickMesh( this.camManager );
         }
@@ -87,8 +96,9 @@ class InteractionManager {
 
     tick( delta ) {
         // when non-null object is picked update this.lastObject
-        if ( this.pickedObject !== null ) { this.lastObject = this.pickedObject }
+        //if ( this.pickedObject !== null ) { this.lastObject = this.pickedObject }
         this.pick();
+        this.lastObject = this.pickedObject
     }
 }
 

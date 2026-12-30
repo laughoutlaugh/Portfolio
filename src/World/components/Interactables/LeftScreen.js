@@ -1,9 +1,10 @@
 import { Screen } from './Screen';
 import { LayeredCanvasTexture } from '../LayeredCanvasTexture';
 import { TextureElement } from "./TextureElement";
-import { MeshLambertMaterial } from 'three';
+import { MeshLambertMaterial, TextureLoader } from 'three';
 import { applyPSXMaterial } from '/threejs-psx-shader-main/index.js'
-
+import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
+import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
 
 class LeftScreen extends Screen {
     constructor( modelData ) {
@@ -14,7 +15,6 @@ class LeftScreen extends Screen {
         this.CAMMARK = 'main';              // the camera position mark where this object is the focus
 
         this.mesh = this.scene.getObjectByName( 'leftScreen' );
-        this.saveHex = this.mesh.material.emissive.getHex();
 
         if ( this.mesh ) this.add( this.mesh );
 
@@ -24,7 +24,7 @@ class LeftScreen extends Screen {
     }
 
     onHoverMesh() {
-        this.mesh.material.emissive.setHex( 0x993300 );
+        this.mesh.material = createStripeShaderMat( this.mesh );
     }
 
     onClickUV( cam ) {
@@ -39,6 +39,12 @@ class LeftScreen extends Screen {
                 console.log('ART');
             }
         }
+    }
+
+    onClickMesh( cam ) {
+
+        cam.setMark( this.CAMMARK );
+
     }
 
     setTextureElements() {
@@ -56,12 +62,8 @@ class LeftScreen extends Screen {
                 children: []
             }
         };
-
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-        // Change image to have Blender, GIMP, Godot, Krita, Webstorm, Pycharm
-        // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
     }
+
 }
 
 export { LeftScreen };
