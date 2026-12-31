@@ -2,6 +2,7 @@ import { Screen } from './Screen';
 import {TextureElement} from "./TextureElement";
 import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
 import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
+import {LayeredCanvasTexture} from "../LayeredCanvasTexture";
 
 class RightScreen extends Screen {
     constructor( modelData ) {
@@ -19,9 +20,9 @@ class RightScreen extends Screen {
         console.error( 'Class failed to receive left screen mesh', error );
     }
 
-    convertToCanvasTexture( document ) {
-        super.convertToCanvasTexture( document );
-        this.layeredCanvasTexture.drawFiles();
+    convertToCanvasTexture(document, targetDOM) {
+        this.layeredCanvasTexture = new LayeredCanvasTexture( document, targetDOM );
+        this.mesh.material.map = this.layeredCanvasTexture.texture;
         this.updateCanvas = true;
     }
 

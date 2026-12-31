@@ -14,6 +14,7 @@ import { Loop } from './systems/Loop';
 import { PointerTracker } from './systems/Raycasting/PointerTracker';
 import { InteractionManager } from './systems/Raycasting/InteractionManager';
 import { createPSXShader } from "./systems/Rendering/psxShader";
+import { convertHTMLToTexture } from './systems/htmlToTexture';
 
 // test
 import { TextureLoader } from 'three';
@@ -94,16 +95,12 @@ class World {
 
     async init( document ) {
 
-        const loader = new TextureLoader();
-
         const room = setupRoom( await loadGLB( '/blender-scene/staticDesk.glb' ));
         console.log( 'Room loaded', room );
 
         const leftScreen = new LeftScreen( await loadGLB( '/blender-scene/leftScreen.glb' ));
-        leftScreen.convertToCanvasTexture( document );
 
         const rightScreen = new RightScreen( await loadGLB( '/blender-scene/rightScreen.glb' ));
-        rightScreen.convertToCanvasTexture( document );
         console.log( 'Screens loaded', leftScreen.mesh );
 
         const schoolID = new SchoolID( await loadGLB( '/blender-scene/schoolID.glb' ));
@@ -112,6 +109,13 @@ class World {
 
         scene.add( room, leftScreen, rightScreen, schoolID );
 
+        document.querySelector( '#texture-container' ).style.visibility = 'visible';
+        leftScreen.convertToCanvasTexture( document, document.querySelector( '#texture-container' ) );
+        await leftScreen.layeredCanvasTexture.setHTMLCanvas();
+
+        rightScreen.convertToCanvasTexture( document );
+
+        loop.updatables.push( leftScreen );
     }
 
     // --=== Scene Rendering ===--

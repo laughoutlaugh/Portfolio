@@ -17,10 +17,11 @@ class Screen extends Interactable {
 
     }
 
-    convertToCanvasTexture( document ) {
+    tick( delta ) {
+        // Implemented by subclasses
+    }
 
-        this.layeredCanvasTexture = new LayeredCanvasTexture( document, this.mesh.material );
-        this.mesh.material.map = this.layeredCanvasTexture.texture;
+    convertToCanvasTexture( document, targetDOM ) {
 
     }
 

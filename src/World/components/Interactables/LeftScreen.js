@@ -1,10 +1,7 @@
 import { Screen } from './Screen';
-import { LayeredCanvasTexture } from '../LayeredCanvasTexture';
+import {LeftCanvasTexture} from "../LeftCanvasTexture";
 import { TextureElement } from "./TextureElement";
-import { MeshLambertMaterial, TextureLoader } from 'three';
-import { applyPSXMaterial } from '/threejs-psx-shader-main/index.js'
 import { createStripeShaderMat } from '/src/World/systems/Raycasting/highlightShader';
-import { createOutline, removeOutline } from '/src/World/systems/Raycasting/outlineEffect';
 
 class LeftScreen extends Screen {
     constructor( modelData ) {
@@ -21,6 +18,10 @@ class LeftScreen extends Screen {
 
     } catch ( error ) {
         console.error( 'Class failed to receive left screen mesh', error );
+    }
+
+    tick( delta ) {
+        this.layeredCanvasTexture.tick( delta );
     }
 
     onHoverMesh() {
@@ -45,6 +46,12 @@ class LeftScreen extends Screen {
 
         cam.setMark( this.CAMMARK );
 
+    }
+
+    convertToCanvasTexture(document, targetDOM) {
+        this.layeredCanvasTexture = new LeftCanvasTexture( document, targetDOM );
+        this.mesh.material.map = this.layeredCanvasTexture.texture;
+        this.updateCanvas = true;
     }
 
     setTextureElements() {
