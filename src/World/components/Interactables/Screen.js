@@ -58,7 +58,7 @@ class Screen extends Interactable {
 
     onHoverExit() {
 
-        this.layeredCanvasTexture.clearHighlight();
+        this.layeredCanvasTexture.clearCanvas();
         this.mesh.material = this.saveMaterial;
 
     }

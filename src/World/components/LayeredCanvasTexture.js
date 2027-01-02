@@ -9,6 +9,7 @@ class LayeredCanvasTexture {
         if ( targetDOM ) {
             this.width = targetDOM.clientWidth;
             this.height = targetDOM.clientHeight;
+            console.log( this.width, this.height );
             this.targetDOM = targetDOM;
         } else {
             this.width = 100;
@@ -19,17 +20,21 @@ class LayeredCanvasTexture {
         this.backgroundCanvas = document.createElement( 'canvas' );
         this.hoverCanvas = document.createElement( 'canvas' );     // dynamic overlay canvas for highlighting
         this.uiCanvas = document.createElement( 'canvas' );
+        this.vignetteCanvas = document.createElement( 'canvas' );
+        this.staticCanvas = document.createElement( 'canvas' );
         this.finalCanvas = document.createElement( 'canvas' );  // canvas assigned to texture
 
         this.finalCanvas.width = this.backgroundCanvas.width = this.uiCanvas.width
-            = this.hoverCanvas.width = this.width;
+            = this.hoverCanvas.width = this.vignetteCanvas.width = this.staticCanvas.width = this.width;
         this.finalCanvas.height = this.backgroundCanvas.height = this.uiCanvas.height
-            = this.hoverCanvas.height = this.height;
+            = this.hoverCanvas.height = this.vignetteCanvas.height = this.staticCanvas.height =  this.height;
 
         // get canvas editing data
         this.backgroundCtx = this.backgroundCanvas.getContext( '2d' );
         this.uiCtx = this.uiCanvas.getContext( '2d' );
         this.hoverCtx = this.hoverCanvas.getContext( '2d' );
+        this.vignetteCtx = this.vignetteCanvas.getContext( '2d' );
+        this.staticCtx = this.staticCanvas.getContext( '2d' );
         this.finalCtx = this.finalCanvas.getContext( '2d' );
 
         this.texture = new CanvasTexture( this.finalCanvas );
@@ -41,7 +46,13 @@ class LayeredCanvasTexture {
 
     async setHTMLCanvas() {
         htmlToImage
-            .toCanvas( this.targetDOM )
+            .toCanvas( this.targetDOM, {
+                width: 512,
+                height: 288,
+                canvasWidth: 512,
+                canvasHeight: 288,
+                pixelRatio: 1
+            })
 
             .then(( canvas ) => {
                 console.log( this.targetDOM );
@@ -72,8 +83,9 @@ class LayeredCanvasTexture {
 
     }
 
-    clearHighlight() {
-        this.hoverCtx.clearRect( 0, 0, this.width, this.height ); // draw original texture
+    clearCanvas( cvsCtx ) {
+        const canvasCtx = cvsCtx || this.hoverCtx;
+        canvasCtx.clearRect( 0, 0, this.width, this.height ); // draw original texture
 
         this.composite();
     }
@@ -84,6 +96,8 @@ class LayeredCanvasTexture {
         this.finalCtx.drawImage( this.backgroundCanvas, 0, 0 );
         this.finalCtx.drawImage( this.uiCanvas, 0, 0 );
         this.finalCtx.drawImage( this.hoverCanvas, 0, 0 );
+        this.finalCtx.drawImage( this.staticCanvas, 0, 0 );
+        this.finalCtx.drawImage( this.vignetteCanvas, 0, 0 );
 
         this.texture.needsUpdate = true;
     }

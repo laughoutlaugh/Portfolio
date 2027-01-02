@@ -14,15 +14,17 @@ body {
 
 #texture-container {
     visibility: hidden;
-    position: relative;
+    position: fixed;
     overflow: hidden;
     width: 512px;
     height: 288px;
+    top: 0;
 
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 30px;
+    z-index: -1;
 }
 
 .menu-button {
